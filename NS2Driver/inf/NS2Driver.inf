@@ -1,0 +1,114 @@
+;
+; NS2Driver.inf
+;
+; Installation INF for Nintendo Switch Pro Controller UMDF Driver
+;
+; This driver provides native Windows support for Nintendo Switch controllers
+; by translating their input to Xbox 360-compatible HID reports.
+;
+; SWITCH 2 ADAPTATION: Update hardware IDs when Switch 2 is released
+;
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=HIDClass
+ClassGuid={745a17a0-74d3-11d0-b6fe-00a0c90f57da}
+Provider=%ManufacturerName%
+CatalogFile=NS2Driver.cat
+DriverVer=01/17/2026,1.0.0.0
+PnpLockdown=1
+
+[DestinationDirs]
+DefaultDestDir = 12
+NS2Driver_Device_CoInstaller_CopyFiles = 11
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+NS2Driver.dll = 1,,
+WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll=1
+
+; ==================== Class Section ====================
+
+[ClassInstall32]
+Addreg=HIDClassReg
+
+[HIDClassReg]
+HKR,,,0,%ClassName%
+HKR,,Icon,,-24
+HKR,,DeviceCharacteristics,0x10001,0x100
+HKR,,Security,,"D:P(A;;GA;;;SY)(A;;GA;;;BA)"
+
+; ==================== Install Sections ====================
+
+[Manufacturer]
+%ManufacturerName%=Standard,NT$ARCH$
+
+; Hardware IDs for Nintendo Switch Controllers
+; SWITCH 2 ADAPTATION: Add new hardware IDs for Switch 2 controllers here
+; Format: USB\VID_057E&PID_XXXX (where XXXX is the new product ID)
+
+[Standard.NT$ARCH$]
+%NS2Driver.DeviceDesc%=NS2Driver_Device, USB\VID_057E&PID_2009  ; Pro Controller
+%NS2Driver.DeviceDesc%=NS2Driver_Device, USB\VID_057E&PID_2006  ; Joy-Con (L)
+%NS2Driver.DeviceDesc%=NS2Driver_Device, USB\VID_057E&PID_2007  ; Joy-Con (R)
+%NS2Driver.DeviceDesc%=NS2Driver_Device, USB\VID_057E&PID_2073  ; GameCube Controller
+; %NS2Driver.DeviceDesc%=NS2Driver_Device, USB\VID_057E&PID_XXXX  ; Switch 2 Pro (TBD)
+
+[NS2Driver_Device.NT]
+CopyFiles=Drivers_Dir
+
+[Drivers_Dir]
+NS2Driver.dll
+
+; ==================== Service Installation ====================
+
+[NS2Driver_Device.NT.Services]
+AddService=WUDFRd,0x000001fa,WUDFRD_ServiceInstall
+
+[WUDFRD_ServiceInstall]
+DisplayName = %WudfRdDisplayName%
+ServiceType = 1
+StartType = 3
+ErrorControl = 1
+ServiceBinary = %12%\WUDFRd.sys
+
+; ==================== WDF Specific Sections ====================
+
+[NS2Driver_Device.NT.Wdf]
+UmdfService=NS2Driver,NS2Driver_Install
+UmdfServiceOrder=NS2Driver
+
+[NS2Driver_Install]
+UmdfLibraryVersion=$UMDFVERSION$
+ServiceBinary=%12%\UMDF\NS2Driver.dll
+UmdfExtensions=HIDClass
+
+[NS2Driver_Device.NT.HW]
+AddReg=NS2Driver_Device_AddReg
+
+[NS2Driver_Device_AddReg]
+HKR,,"LowerFilters",0x00010008,"WUDFRd"
+
+; ==================== CoInstaller Section ====================
+
+[NS2Driver_Device.NT.CoInstallers]
+AddReg=NS2Driver_Device_CoInstaller_AddReg
+CopyFiles=NS2Driver_Device_CoInstaller_CopyFiles
+
+[NS2Driver_Device_CoInstaller_AddReg]
+HKR,,CoInstallers32,0x00010000, "WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll,WdfCoInstaller"
+
+[NS2Driver_Device_CoInstaller_CopyFiles]
+WdfCoInstaller$KMDFCOINSTALLERVERSION$.dll
+
+; ==================== Strings ====================
+
+[Strings]
+ManufacturerName="NS2 Driver Project"
+ClassName="Human Interface Devices"
+DiskName="NS2 Driver Installation Disk"
+WudfRdDisplayName="Windows Driver Foundation - User-mode Driver Framework Reflector"
+NS2Driver.DeviceDesc="Nintendo Switch Pro Controller (NS2 Driver)"
+NS2Driver.SVCDESC="NS2 Nintendo Switch Controller Driver"

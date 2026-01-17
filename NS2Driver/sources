@@ -1,0 +1,35 @@
+#
+# Sources file for WDK build
+# For building with legacy WDK build environment
+#
+# Prefer using Visual Studio + WDK or CMake for modern builds
+#
+
+TARGETNAME=NS2Driver
+TARGETTYPE=DYNLINK
+DLLDEF=
+
+UMDF_VERSION_MAJOR=2
+UMDF_VERSION_MINOR=31
+
+USE_MSVCRT=1
+C_DEFINES=$(C_DEFINES) -DUNICODE -D_UNICODE
+
+INCLUDES=$(INCLUDES); \
+         $(SDK_INC_PATH); \
+         inc;
+
+SOURCES= \
+    src\Driver.cpp \
+    src\Device.cpp \
+    src\Protocol.cpp \
+    src\IoQueue.cpp \
+    src\HidDescriptor.cpp
+
+TARGETLIBS=$(TARGETLIBS) \
+    $(SDK_LIB_PATH)\kernel32.lib \
+    $(SDK_LIB_PATH)\ntdll.lib
+
+# UMDF specific
+UMDF_DRIVER=TRUE
+UMDF_LIB_PATH=$(UMDF_LIB_PATH)
